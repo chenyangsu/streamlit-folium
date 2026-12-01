@@ -378,6 +378,38 @@ def test_dynamic_feature_group_update(page: Page):
     ).to_be_visible()
 
 
+def test_dynamic_feature_group_clears_removed_layers(page: Page):
+    page.get_by_role("link", name="dynamic updates").click()
+
+    iframe = page.locator('[data-testid="stCustomComponentV1"]').nth(1)
+    expect(
+        iframe.content_frame.get_by_role("img").locator("path").first
+    ).to_be_visible()
+
+    def feature_group_count() -> int:
+        handle = iframe.element_handle()
+        assert handle is not None
+        frame = handle.content_frame()
+        assert frame is not None
+        return frame.evaluate("() => (window.feature_group || []).length")
+
+    assert feature_group_count() == 1
+
+    page.get_by_test_id("stRadio").get_by_text("Buildings").click()
+    sleep(1)
+    assert feature_group_count() == 1
+
+    page.get_by_test_id("stRadio").get_by_text("None").click()
+    expect(iframe.content_frame.get_by_role("img").locator("path").first).to_be_hidden()
+    assert feature_group_count() == 0
+
+    page.get_by_test_id("stRadio").get_by_text("Both").click()
+    expect(
+        iframe.content_frame.get_by_role("img").locator("path").nth(1)
+    ).to_be_visible()
+    assert feature_group_count() == 2
+
+
 def test_frame_height_matches_content_height(page: Page):
     """Make sure that the frame height matches the document height to confirm that
     Streamlit.setFrameHeight was called correctly."""

@@ -481,10 +481,12 @@ async function onRender(event: Event) {
         window.feature_group.forEach((layer: Layer) => {
           window.map.removeLayer(layer)
         })
+        window.feature_group = []
       }
 
       if (window.layer_control) {
         window.map.removeControl(window.layer_control)
+        window.layer_control = null
       }
 
       // update feature group and layer control cache
